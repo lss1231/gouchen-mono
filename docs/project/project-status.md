@@ -1,8 +1,8 @@
 # 钩沉 (Gouchen) NL2SQL 项目状态报告
 
-**报告日期**: 2026-04-13
-**项目版本**: v0.5.0 (Frontend Integration)
-**当前阶段**: Phase 1 MVP **已完成 (100%)** + 前端联调完成
+**报告日期**: 2026-04-14
+**项目版本**: v0.5.1 (Trace Logging + Vector-only Schema Retrieval)
+**当前阶段**: Phase 1 MVP **已完成 (100%)** + 前端联调完成 + 后端可观测性增强
 
 ---
 
@@ -58,7 +58,7 @@
 | AI 框架 | LangGraph + LangChain |
 | LLM | Kimi (Moonshot API) |
 | 数据仓库 | Apache Doris |
-| Schema 检索 | Qdrant 向量数据库 + 关键词回退 |
+| Schema 检索 | Qdrant 向量数据库（纯语义召回） |
 | Embedding | BAAI/bge-small-zh (本地模型, 512维) |
 | 向量数据库 | Qdrant |
 | 前端框架 | Vite 8 + React 19 + TypeScript |
@@ -84,11 +84,12 @@
 
 | 功能 | 状态 | 说明 |
 |------|------|------|
-| SchemaStore | ✅ | Qdrant 向量检索 + 关键词回退 |
+| SchemaStore | ✅ | **纯 Qdrant 向量检索**（已移除关键词回退） |
 | SchemaEmbeddingService | ✅ | BAAI/bge-small-zh 本地向量化 |
 | QdrantClient | ✅ | Qdrant HTTP API 客户端 |
 | PermissionService | ✅ | 角色基础权限控制 (RBAC) |
 | AuditService | ✅ | JSONL 格式审计日志 |
+| **QueryTracer** | ✅ | **节点级执行追踪**，每个查询生成独立 JSON trace 文件 |
 
 ### 2.3 Graph 节点（8节点工作流）
 
@@ -111,6 +112,8 @@
 | POST /clarify | ✅ | **回复澄清问题**，继续查询流程 |
 | POST /approve | ✅ | 审核 SQL，Command(resume=...) 继续 |
 | GET /status/{thread_id} | ✅ | 查询执行状态 |
+| GET /traces | ✅ | 查询最近执行追踪列表 |
+| GET /traces/{trace_id} | ✅ | 获取单个查询完整执行链路 |
 | GET /health | ✅ | 健康检查 |
 
 ### 2.5 前端功能
@@ -181,7 +184,33 @@
 
 ---
 
-## 四、近期 Bug 修复记录
+## 四、近期更新记录
+
+### 2026-04-14: 后端可观测性增强（Trace Logging 系统）
+
+**变更内容**:
+1. 新增 `QueryTracer` 服务：`data/traces/{日期}/{trace_id}.json`
+2. 新增 `wrap_node` 中间件：自动记录 LangGraph 每个节点的 `start`/`success`/`error`/`interrupt`
+3. API 层集成：在 `/query`、`/clarify`、`/approve` 生命周期中写入 trace
+4. 新增接口：`GET /traces`、`GET /traces/{trace_id}`
+5. State snapshot 裁剪：只保留节点级关键字段，避免 trace 文件过大
+
+**影响文件**:
+- `src/services/tracer.py`
+- `src/graph/logging_middleware.py`
+- `src/graph/builder.py`
+- `src/api/routes/query.py`
+
+### 2026-04-14: SchemaStore 改为纯向量召回
+
+**变更内容**:
+1. 移除 `_keyword_search`、`_score_table`、`_extract_keywords` 等关键词匹配 fallback
+2. `search()` 仅通过 `SchemaEmbeddingService` 走向量搜索
+3. 向量索引构建失败或搜索失败时直接抛异常，不再静默降级
+
+**影响文件**:
+- `src/services/schema_store.py`
+- `tests/test_schema_store.py`
 
 ### 2026-04-14: 启动时 Hugging Face 后台线程联网报错
 
@@ -280,6 +309,7 @@ langchain-learning/
 | 问题 | 影响 | 状态 | 解决方案 |
 |------|------|------|----------|
 | SQL 结构准确性 | 中高 | 部分解决 | 简单查询 OK，复杂环比/同比依赖 LLM 生成，准确率不稳定 |
+| **Trace 文件覆盖写** | 中 | **待办** | 同一个 `thread_id` 下新查询会覆盖旧 trace JSON，导致历史 trace 丢失。需要改为按查询实例唯一命名（如 `trace_id` + 时间戳/UUID） |
 | 测试报告编码 | 低 | 已知 | Windows 控制台中文显示乱码，不影响功能 |
 
 ---
