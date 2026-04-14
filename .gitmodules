@@ -1,0 +1,6 @@
+[submodule "gouchen"]
+	path = gouchen
+	url = https://github.com/lss1231/gouchen.git
+[submodule "gouchen-frontend"]
+	path = gouchen-frontend
+	url = ./gouchen-frontend
