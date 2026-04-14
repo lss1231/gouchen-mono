@@ -3,4 +3,4 @@
 	url = https://github.com/lss1231/gouchen.git
 [submodule "gouchen-frontend"]
 	path = gouchen-frontend
-	url = ./gouchen-frontend
+	url = https://github.com/lss1231/gouchen-frontend.git
