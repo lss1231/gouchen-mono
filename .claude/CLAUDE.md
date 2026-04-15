@@ -2,7 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **项目上下文速览**: 开始任何开发工作前，建议先阅读 `docs/project/project-status.md` 了解当前项目状态、近期变更、已知问题和下一步计划。你也可以随时使用 `/project-status` 命令快速查看或更新该文档。
+> **项目上下文速览**: 开始任何开发工作前，建议先：
+> 1. 阅读 `docs/project/project-status.md` 了解当前项目状态、近期变更、已知问题和下一步计划（也可使用 `/project-status` 命令）
+> 2. 运行 `git log --oneline -10` 查看最近提交记录，快速掌握代码仓库的动态和当前工作重心
 
 ## Repository Structure
 
