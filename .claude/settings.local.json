@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add:*)",
+      "Bash(git commit -m ':*)",
+      "Bash(python:*)",
+      "Bash(git commit -m 'Add config and core models for NL2SQL project:*)",
+      "Bash(git commit:*)",
+      "Bash(pip install:*)",
+      "mcp__docs-langchain__search_docs_by_lang_chain",
+      "mcp__docs-langchain__get_page_docs_by_lang_chain",
+      "Bash(mysql -h localhost -P 3306 -u root -p123456)",
+      "Bash(curl.exe http://localhost:8000/api/v1/health)",
+      "Bash(curl.exe:*)",
+      "Bash(mkdir -p D:/langchain-learning/.claude)",
+      "Bash(mv D:/langchain-learning/gouchen/CLAUDE.md D:/langchain-learning/.claude/CLAUDE.md)",
+      "Bash(pip list:*)",
+      "Bash(bash:*)",
+      "Bash(curl -s https://api.github.com/repos/lss1231/gouchen-frontend/git/refs/heads/master)",
+      "Bash(curl -s https://api.github.com/repos/lss1231/gouchen/git/refs/heads/master)"
+    ]
+  }
+}

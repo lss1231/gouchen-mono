@@ -78,7 +78,6 @@
 | 项目初始化 | ✅ | pyproject.toml, .env.example |
 | State 定义 | ✅ | NL2SQLState TypedDict, QueryIntent |
 | 目录结构 | ✅ | 脚本目录重组完成 |
-| Mono-directory 结构 | ✅ | `gouchen/` + `gouchen-frontend/` 同层级 |
 
 ### 2.2 服务层
 
